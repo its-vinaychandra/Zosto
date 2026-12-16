@@ -19,7 +19,7 @@ A cross-platform retail management project with a mobile demo and an authenticat
 
 Zosto explores how digital inventory management can help retailers monitor stock, track expiry, organize orders and make better replenishment decisions. The goal is to reduce avoidable inventory waste and simplify everyday store operations.
 
-**Development status:** an engineering prototype with an offline-style, in-memory demo and a separate live inventory implementation. Backend code is included; successful installation, database integration, device testing and deployment must be verified before production use.
+**Development status:** an engineering prototype with an offline-style, in-memory demo and a separate live inventory and expiry implementation. Backend code is included; successful installation, database integration, device testing and deployment must be verified before production use.
 
 ## What it does
 
@@ -28,7 +28,7 @@ Zosto explores how digital inventory management can help retailers monitor stock
 | Product management | Local add, edit, delete and search | Authenticated MongoDB CRUD, pagination and revision checks |
 | Stock insights | Calculated from local sample inventory | Account-specific stock totals and threshold alerts |
 | Restocking | Rule-based recommendations | API-calculated replenishment suggestions |
-| Expiry | Calendar-based tracking and validation | Planned |
+| Expiry | Calendar-based tracking and validation | Persistent batch records, 7-day alerts, pagination and closure |
 | Orders, customers, suppliers | Sample-data workflows | Planned |
 | Sales analytics | Illustrative charts, not real sales | Planned |
 | Authentication | Explicit demonstration access | Account registration, login and revocable sessions |
@@ -94,7 +94,7 @@ npm start
 
 Create a root `.env.local` file with `EXPO_PUBLIC_API_URL=http://localhost:4000` for local web development, or use the development machine's reachable LAN address for a physical device. Configure the server HOST accordingly. Restart Expo after changing the API URL. HTTPS is required for release builds; never use real credentials over an unencrypted development network.
 
-Open **More → Live Inventory** in the mobile app. Create a test account, add a product, refresh, edit or delete it, and check the restocking suggestions. Returning to the demo clears the screen's in-memory session token; sign out first to revoke the server session.
+Open **More → Live Inventory** in the mobile app. The Live Expiry panel records batches and calculates risk using the UTC calendar. Closing a batch stops its alerts; it does not adjust inventory quantities. Create a test account, add a product, refresh, edit or delete it, and check the restocking suggestions. Returning to the demo clears the screen's in-memory session token; sign out first to revoke the server session.
 
 See [API documentation](docs/api.md) for endpoints and configuration.
 
@@ -141,7 +141,8 @@ Zosto/
 - [x] Account-scoped inventory and revision checks
 - [x] Unit and integration test definitions and CI configuration
 - [ ] Verify clean install, database tests, Android bundle and device smoke test
-- [ ] Extend live mode to orders, expiry, customers and suppliers
+- [x] Add owner-scoped live expiry tracking and alert summaries
+- [ ] Extend live mode to orders, customers and suppliers
 - [ ] Transaction-backed sales analytics and stock reconciliation
 - [ ] Historical-demand forecasting, evaluation and AI explanations
 - [ ] Production security review, monitoring, backups and deployment
