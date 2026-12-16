@@ -12,9 +12,13 @@ The connected repository originally contained the Expo mobile demo, not the sepa
 - Live inventory screen, configurable API URL, timeouts, loading/error handling and separate demo/live identities.
 - API setup and endpoint documentation, README, automated test definitions and GitHub Actions workflow.
 
+- Persistent expiry batches, UTC alert summaries, revision-aware closure and live mobile panel; independent of inventory quantities.
+
 ## Verification
 
 On the development branch, 21 dependency-free Node.js unit tests passed locally (15 retail tests and 6 security/validation tests). The five source/test files used for that run were verified against the GitHub blob SHA values. This result does not establish mobile build, database connectivity or production readiness.
+
+Four additional expiry unit cases and batch isolation/closure integration assertions have been written; their execution has not been verified.
 
 The MongoDB integration suite and Android bundle are defined in CI but not verified as passing. The local execution environment cannot resolve GitHub and does not have access to the user's MongoDB instance. A production deployment has not been attempted.
 
@@ -25,7 +29,7 @@ The MongoDB integration suite and Android bundle are defined in CI but not verif
 | Critical | Database and HTTP integration verification | Run integration tests against an isolated MongoDB database, test restart persistence |
 | Critical | Mobile build and device testing | Successful clean install, bundle, device smoke test and live CRUD |
 | Critical | Production identity and security | TLS, email verification, recovery, rate-limit review, account abuse prevention and independent security review |
-| High | Live orders, expiry, customers, suppliers | Authenticated endpoints, persistent UI workflows and tenant isolation tests |
+| High | Live orders, customers, suppliers and expiry-stock reconciliation | Authenticated endpoints, persistent UI workflows and tenant isolation tests |
 | High | Sales analytics and reconciliation | Actual transaction-backed totals and stock changes; no fabricated metrics |
 | High | Demand forecasting | Real historical data, time-based backtesting and baseline comparison |
 | High | Release operations | Dependency lockfile for server, CI results, deployment, logging, backups and monitoring |
