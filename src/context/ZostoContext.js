@@ -44,7 +44,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-15',
     time: '10:30 AM',
     customer: 'Ravi Kumar',
-    phone: '+91 98765 43210',
+    phone: 'DEMO-0001',
     address: 'Main Road, Nellore, AP',
     items: [
       { name: 'Milk Packet (1L)', emoji: '🥛', qty: 2, price: 60 },
@@ -62,7 +62,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-14',
     time: '04:15 PM',
     customer: 'Priya Sharma',
-    phone: '+91 91234 56789',
+    phone: 'DEMO-0002',
     address: 'Dargamitta, Nellore, AP',
     items: [
       { name: 'Banana (1kg)', emoji: '🍌', qty: 1, price: 50 },
@@ -79,7 +79,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-14',
     time: '11:20 AM',
     customer: 'Suresh Babu',
-    phone: '+91 99887 66554',
+    phone: 'DEMO-0003',
     address: 'Main Road, Nellore, AP',
     items: [
       { name: 'Potato Chips', emoji: '🍟', qty: 2, price: 20 },
@@ -96,7 +96,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-13',
     time: '02:45 PM',
     customer: 'Anjali Reddy',
-    phone: '+91 78965 43211',
+    phone: 'DEMO-0004',
     address: 'Buchireddypalem, Nellore, AP',
     items: [
       { name: 'Cooking Oil', emoji: '🫒', qty: 1, price: 180 },
@@ -112,7 +112,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-12',
     time: '09:10 AM',
     customer: 'Mohammad Ali',
-    phone: '+91 93456 78901',
+    phone: 'DEMO-0005',
     address: 'Stonehousepet, Nellore, AP',
     items: [
       { name: 'Milk Packet', emoji: '🥛', qty: 1, price: 30 },
@@ -128,7 +128,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-11',
     time: '03:30 PM',
     customer: 'Lakshmi Devi',
-    phone: '+91 91122 33445',
+    phone: 'DEMO-0006',
     address: 'Vedayapalem, Nellore, AP',
     items: [
       { name: 'Apple', emoji: '🍎', qty: 1, price: 140 },
@@ -144,7 +144,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-10',
     time: '01:05 PM',
     customer: 'Vijay Prasad',
-    phone: '+91 90011 22334',
+    phone: 'DEMO-0007',
     address: 'Magunta Layout, Nellore, AP',
     items: [
       { name: 'Juice', emoji: '🧃', qty: 1, price: 40 },
@@ -160,7 +160,7 @@ export const INITIAL_ORDERS = [
     date: '2026-10-09',
     time: '06:25 PM',
     customer: 'Neha Rani',
-    phone: '+91 98777 66543',
+    phone: 'DEMO-0008',
     address: 'Trunk Road, Nellore, AP',
     items: [
       { name: 'Potato Chips', emoji: '🍟', qty: 2, price: 20 },
@@ -174,35 +174,35 @@ export const INITIAL_ORDERS = [
 ];
 
 export const INITIAL_CUSTOMERS = [
-  { id: 'CUS-001', name: 'Suresh Babu', phone: '+91 99887 66554', email: 'suresh@gmail.com', location: 'Nellore', orders: 28, spent: 12450, lastOrder: '14 Oct 2026', status: 'Active' },
-  { id: 'CUS-002', name: 'Priya Sharma', phone: '+91 91234 56789', email: 'priya@gmail.com', location: 'Nellore', orders: 18, spent: 8320, lastOrder: '13 Oct 2026', status: 'Active' },
-  { id: 'CUS-003', name: 'Ravi Kumar', phone: '+91 98765 43210', email: 'ravi@gmail.com', location: 'Vedayapalem', orders: 15, spent: 6540, lastOrder: '12 Oct 2026', status: 'Active' },
-  { id: 'CUS-004', name: 'Anjali Reddy', phone: '+91 78965 43211', email: 'anjali@gmail.com', location: 'Stonehousepet', orders: 12, spent: 4230, lastOrder: '10 Oct 2026', status: 'Active' },
-  { id: 'CUS-005', name: 'Mohammad Ali', phone: '+91 93456 78901', email: 'mohammad@gmail.com', location: 'Nellore', orders: 10, spent: 3980, lastOrder: '09 Oct 2026', status: 'Active' },
-  { id: 'CUS-006', name: 'Lakshmi Devi', phone: '+91 91122 33445', email: 'lakshmi@gmail.com', location: 'Magunta Layout', orders: 8, spent: 2760, lastOrder: '08 Oct 2026', status: 'Inactive' },
-  { id: 'CUS-007', name: 'Vijay Prasad', phone: '+91 90011 22334', email: 'vijay@gmail.com', location: 'Nellore', orders: 8, spent: 2450, lastOrder: '07 Oct 2026', status: 'Active' },
-  { id: 'CUS-008', name: 'Neha Rani', phone: '+91 98777 66543', email: 'neha@gmail.com', location: 'Dargamitta', orders: 6, spent: 1980, lastOrder: '06 Oct 2026', status: 'Active' },
+  { id: 'CUS-001', name: 'Suresh Babu', phone: 'DEMO-0003', email: 'suresh@example.invalid', location: 'Nellore', orders: 28, spent: 12450, lastOrder: '14 Oct 2026', status: 'Active' },
+  { id: 'CUS-002', name: 'Priya Sharma', phone: 'DEMO-0002', email: 'priya@example.invalid', location: 'Nellore', orders: 18, spent: 8320, lastOrder: '13 Oct 2026', status: 'Active' },
+  { id: 'CUS-003', name: 'Ravi Kumar', phone: 'DEMO-0001', email: 'ravi@example.invalid', location: 'Vedayapalem', orders: 15, spent: 6540, lastOrder: '12 Oct 2026', status: 'Active' },
+  { id: 'CUS-004', name: 'Anjali Reddy', phone: 'DEMO-0004', email: 'anjali@example.invalid', location: 'Stonehousepet', orders: 12, spent: 4230, lastOrder: '10 Oct 2026', status: 'Active' },
+  { id: 'CUS-005', name: 'Mohammad Ali', phone: 'DEMO-0005', email: 'mohammad@example.invalid', location: 'Nellore', orders: 10, spent: 3980, lastOrder: '09 Oct 2026', status: 'Active' },
+  { id: 'CUS-006', name: 'Lakshmi Devi', phone: 'DEMO-0006', email: 'lakshmi@example.invalid', location: 'Magunta Layout', orders: 8, spent: 2760, lastOrder: '08 Oct 2026', status: 'Inactive' },
+  { id: 'CUS-007', name: 'Vijay Prasad', phone: 'DEMO-0007', email: 'vijay@example.invalid', location: 'Nellore', orders: 8, spent: 2450, lastOrder: '07 Oct 2026', status: 'Active' },
+  { id: 'CUS-008', name: 'Neha Rani', phone: 'DEMO-0008', email: 'neha@example.invalid', location: 'Dargamitta', orders: 6, spent: 1980, lastOrder: '06 Oct 2026', status: 'Active' },
 ];
 
 export const INITIAL_SUPPLIERS = [
-  { id: 'SUP-001', name: 'Fresh Foods Co.', contact: 'Rajesh Kumar', phone: '+91 98765 43210', email: 'rajesh@freshfoods.com', category: 'Fruits & Vegetables', purchases: 48320, orders: 24, lastOrder: '14 Oct 2026', status: 'Active', location: '12-4-56, Market Road, Nellore, AP', credit: 50000 },
-  { id: 'SUP-002', name: 'Dairy Mart', contact: 'Suresh Reddy', phone: '+91 91234 56789', email: 'suresh@dairymart.com', category: 'Dairy Products', purchases: 32450, orders: 18, lastOrder: '12 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 40000 },
-  { id: 'SUP-003', name: 'Grain Baskets', contact: 'Anil Verma', phone: '+91 93456 78901', email: 'anil@grainbaskets.com', category: 'Grains & Pulses', purchases: 18760, orders: 14, lastOrder: '10 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 30000 },
-  { id: 'SUP-004', name: 'Snacks Bazaar', contact: 'Priya Sharma', phone: '+91 99887 66554', email: 'priya@snacksbazaar.com', category: 'Snacks', purchases: 12980, orders: 12, lastOrder: '09 Oct 2026', status: 'Active', location: 'Vedayapalem, AP', credit: 25000 },
-  { id: 'SUP-005', name: 'Beverage Corp', contact: 'Vikram Singh', phone: '+91 90011 22334', email: 'vikram@beveragecorp.com', category: 'Beverages', purchases: 9540, orders: 8, lastOrder: '08 Oct 2026', status: 'Pending', location: 'Nellore, AP', credit: 20000 },
-  { id: 'SUP-006', name: 'Clean Home Supplies', contact: 'Lakshmi Devi', phone: '+91 91122 33445', email: 'lakshmi@cleanhome.com', category: 'Household Items', purchases: 7850, orders: 7, lastOrder: '05 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 15000 },
-  { id: 'SUP-007', name: 'Stationery World', contact: 'Mohammad Ali', phone: '+91 78965 43211', email: 'ali@stationeryworld.com', category: 'Office Supplies', purchases: 6430, orders: 6, lastOrder: '02 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 12000 },
-  { id: 'SUP-008', name: 'Electro Mart', contact: 'Ravi Teja', phone: '+91 98776 55443', email: 'ravi@electromart.com', category: 'Electronics', purchases: 5220, orders: 4, lastOrder: '28 Sep 2026', status: 'Inactive', location: 'Dargamitta, AP', credit: 10000 },
-  { id: 'SUP-009', name: 'Packaging Hub', contact: 'Neha Rani', phone: '+91 98877 66543', email: 'neha@packaginghub.com', category: 'Packaging', purchases: 3980, orders: 3, lastOrder: '22 Sep 2026', status: 'Active', location: 'Nellore, AP', credit: 10000 },
-  { id: 'SUP-010', name: 'Milk Land Distributors', contact: 'Kiran Reddy', phone: '+91 94455 66778', email: 'kiran@milkland.com', category: 'Dairy Products', purchases: 2760, orders: 2, lastOrder: '18 Sep 2026', status: 'Active', location: 'Nellore, AP', credit: 8000 },
+  { id: 'SUP-001', name: 'Fresh Foods Co.', contact: 'Rajesh Kumar', phone: 'DEMO-0001', email: 'rajesh@example.invalid', category: 'Fruits & Vegetables', purchases: 48320, orders: 24, lastOrder: '14 Oct 2026', status: 'Active', location: '12-4-56, Market Road, Nellore, AP', credit: 50000 },
+  { id: 'SUP-002', name: 'Dairy Mart', contact: 'Suresh Reddy', phone: 'DEMO-0002', email: 'suresh@example.invalid', category: 'Dairy Products', purchases: 32450, orders: 18, lastOrder: '12 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 40000 },
+  { id: 'SUP-003', name: 'Grain Baskets', contact: 'Anil Verma', phone: 'DEMO-0005', email: 'anil@example.invalid', category: 'Grains & Pulses', purchases: 18760, orders: 14, lastOrder: '10 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 30000 },
+  { id: 'SUP-004', name: 'Snacks Bazaar', contact: 'Priya Sharma', phone: 'DEMO-0003', email: 'priya@example.invalid', category: 'Snacks', purchases: 12980, orders: 12, lastOrder: '09 Oct 2026', status: 'Active', location: 'Vedayapalem, AP', credit: 25000 },
+  { id: 'SUP-005', name: 'Beverage Corp', contact: 'Vikram Singh', phone: 'DEMO-0007', email: 'vikram@example.invalid', category: 'Beverages', purchases: 9540, orders: 8, lastOrder: '08 Oct 2026', status: 'Pending', location: 'Nellore, AP', credit: 20000 },
+  { id: 'SUP-006', name: 'Clean Home Supplies', contact: 'Lakshmi Devi', phone: 'DEMO-0006', email: 'lakshmi@example.invalid', category: 'Household Items', purchases: 7850, orders: 7, lastOrder: '05 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 15000 },
+  { id: 'SUP-007', name: 'Stationery World', contact: 'Mohammad Ali', phone: 'DEMO-0004', email: 'ali@example.invalid', category: 'Office Supplies', purchases: 6430, orders: 6, lastOrder: '02 Oct 2026', status: 'Active', location: 'Nellore, AP', credit: 12000 },
+  { id: 'SUP-008', name: 'Electro Mart', contact: 'Ravi Teja', phone: 'DEMO-0009', email: 'ravi@example.invalid', category: 'Electronics', purchases: 5220, orders: 4, lastOrder: '28 Sep 2026', status: 'Inactive', location: 'Dargamitta, AP', credit: 10000 },
+  { id: 'SUP-009', name: 'Packaging Hub', contact: 'Neha Rani', phone: 'DEMO-0010', email: 'neha@example.invalid', category: 'Packaging', purchases: 3980, orders: 3, lastOrder: '22 Sep 2026', status: 'Active', location: 'Nellore, AP', credit: 10000 },
+  { id: 'SUP-010', name: 'Milk Land Distributors', contact: 'Kiran Reddy', phone: 'DEMO-0011', email: 'kiran@example.invalid', category: 'Dairy Products', purchases: 2760, orders: 2, lastOrder: '18 Sep 2026', status: 'Active', location: 'Nellore, AP', credit: 8000 },
 ];
 
 export const INITIAL_SETTINGS = {
   storeName: 'Ramesh Stores',
   ownerName: 'Ramesh Kumar',
-  phone: '+91 98765 43210',
-  email: 'rameshstore@gmail.com',
-  address: 'D.No 12-4-56, Main Road, Nellore, Andhra Pradesh - 524001',
+  phone: 'DEMO-0001',
+  email: 'rameshstore@example.invalid',
+  address: 'Sample store address',
   storeLocation: 'Nellore, Andhra Pradesh',
   storeType: 'Retail Store',
   role: 'Shopkeeper',
@@ -227,7 +227,7 @@ export function ZostoProvider({ children }) {
   const [user, setUser] = useState({
     uid: 'demo-ramesh-001',
     name: 'Ramesh Kumar',
-    email: 'rameshstore@gmail.com',
+    email: 'rameshstore@example.invalid',
     role: 'shopkeeper',
     storeName: 'Ramesh Stores',
     storeLocation: 'Nellore, Andhra Pradesh',
