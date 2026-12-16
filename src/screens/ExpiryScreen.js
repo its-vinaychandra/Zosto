@@ -11,22 +11,10 @@ import {
 import { COLORS } from '../theme/colors';
 import { useZosto } from '../context/ZostoContext';
 
+const { daysUntil: getDaysLeft, expiryStatus: getExpiryStatus, localDate, dateOrdinal } = require('../domain/retail');
+
 const CATEGORIES = ['All Categories', 'Dairy', 'Bakery', 'Fruits', 'Snacks', 'Beverages'];
-const STATUSES = ['All Status', 'Expired', 'Expiring Soon', 'Good', 'Sold'];
-
-function getDaysLeft(dateStr) {
-  const today = new Date('2026-10-16T00:00:00');
-  const target = new Date(`${dateStr}T00:00:00`);
-  return Math.round((target - today) / 86400000);
-}
-
-function getExpiryStatus(item) {
-  if (item.sold) return 'Sold';
-  const d = getDaysLeft(item.expiryDate);
-  if (d < 0) return 'Expired';
-  if (d <= 7) return 'Expiring Soon';
-  return 'Good';
-}
+const STATUSES = ['All Status', 'Expired', 'Expiring Soon', 'Good', 'Sold', 'Invalid Date'];
 
 export default function ExpiryScreen() {
   const { expiryItems, setExpiryItems } = useZosto();
@@ -39,7 +27,7 @@ export default function ExpiryScreen() {
     name: '',
     batch: '',
     category: 'Dairy',
-    expiryDate: '2026-10-25',
+    expiryDate: localDate(),
     quantity: '',
   });
 
@@ -77,7 +65,7 @@ export default function ExpiryScreen() {
 
   const handleAdd = () => {
     const qty = Number(form.quantity);
-    if (!form.name.trim() || !form.batch.trim() || !form.expiryDate || !Number.isInteger(qty) || qty < 0) {
+    if (!form.name.trim() || !form.batch.trim() || !Number.isFinite(dateOrdinal(form.expiryDate)) || !form.quantity.trim() || !Number.isInteger(qty) || qty < 0) {
       Alert.alert('Invalid Details', 'Please enter valid product name, batch, expiry date, and quantity.');
       return;
     }
@@ -94,7 +82,7 @@ export default function ExpiryScreen() {
         sold: false,
       },
     ]);
-    setForm({ name: '', batch: '', category: 'Dairy', expiryDate: '2026-10-25', quantity: '' });
+    setForm({ name: '', batch: '', category: 'Dairy', expiryDate: localDate(), quantity: '' });
     setShowAdd(false);
   };
 
