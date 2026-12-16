@@ -11,21 +11,7 @@ import {
 import { COLORS, formatINR } from '../theme/colors';
 import { useZosto } from '../context/ZostoContext';
 
-const LOW_STOCK_DASH = [
-  { name: 'Maggi Noodles', stock: 5, minimum: 20, emoji: '🍜' },
-  { name: 'Coca Cola 500ml', stock: 8, minimum: 24, emoji: '🥤' },
-  { name: 'Parle-G Biscuits', stock: 10, minimum: 30, emoji: '🍪' },
-  { name: 'Sunflower Oil 1L', stock: 6, minimum: 20, emoji: '🫒' },
-  { name: 'Aashirvaad Atta 5kg', stock: 4, minimum: 15, emoji: '🌾' },
-];
-
-const EXPIRING_DASH = [
-  { name: 'Milk (Amul)', date: '20 Oct 2026', days: 5, emoji: '🥛' },
-  { name: 'Bread', date: '22 Oct 2026', days: 7, emoji: '🍞' },
-  { name: 'Curd', date: '24 Oct 2026', days: 9, emoji: '🥣' },
-  { name: 'Yogurt Cup', date: '26 Oct 2026', days: 11, emoji: '🥛' },
-  { name: 'Paneer', date: '28 Oct 2026', days: 13, emoji: '🧀' },
-];
+const { restockRecommendations, daysUntil, localDate } = require('../domain/retail');
 
 const NEARBY_EXCHANGE = [
   { name: 'Fresh Milk (Amul)', quantity: '10 packs available', shop: 'Venkatesh Store', distance: '2 km', emoji: '🥛' },
@@ -33,18 +19,7 @@ const NEARBY_EXCHANGE = [
   { name: 'Sunflower Oil 1L', quantity: '5 bottles available', shop: 'Laxmi Stores', distance: '4 km', emoji: '🫒' },
 ];
 
-const RECENT_ORDERS_DASH = [
-  { id: '#OD1234', customer: 'Ravi Kumar', status: 'Delivered' },
-  { id: '#OD1233', customer: 'Sita', status: 'Out for Delivery' },
-  { id: '#OD1232', customer: 'Prakash', status: 'Processing' },
-  { id: '#OD1231', customer: 'Local Customer', status: 'Delivered' },
-];
 
-const AI_RECS = [
-  { title: 'Stock more', product: 'Maggi Noodles', description: 'High demand in your area', emoji: '🍜', type: 'green', icon: '↑' },
-  { title: 'Increase stock', product: 'Coca Cola 500ml', description: 'Sales increased by 30%', emoji: '🥤', type: 'blue', icon: '↗' },
-  { title: 'Consider exchanging', product: 'Milk (Amul)', description: 'High demand nearby', emoji: '🥛', type: 'purple', icon: '⇄' },
-];
 
 const SALES_BARS = [
   { day: 'Oct 9', val: 38 },
@@ -65,10 +40,15 @@ const CATEGORIES = [
 ];
 
 export default function DashboardScreen() {
-  const { user, navigate, inventory } = useZosto();
+  const { user, navigate, inventory, expiryItems, orders, settings } = useZosto();
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState(null);
 
+  const LOW_STOCK_DASH = restockRecommendations(inventory, settings.lowStock);
+  const EXPIRING_DASH = expiryItems.filter(item => !item.sold).map(item => ({ ...item, date: item.expiryDate, days: daysUntil(item.expiryDate), emoji: item.image })).filter(item => item.days >= 0 && item.days <= 30).sort((a,b) => a.days-b.days);
+  const RECENT_ORDERS_DASH = [...orders].sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,4);
+  const AI_RECS = LOW_STOCK_DASH.slice(0,5).map(item => ({ id: item.id, title: 'Restock', product: item.name, description: item.reason + ' · suggested units: ' + item.order, emoji: item.emoji, icon: '↑' }));
+  const stockValue = inventory.reduce((sum,item) => sum + (Number(item.quantity) || 0) * (Number(item.price) || 0), 0);
   const firstName = user?.name?.split(' ')[0] || 'Shopkeeper';
 
   return (
@@ -93,7 +73,7 @@ export default function DashboardScreen() {
           <Text style={styles.welcomeSub}>Here's what's happening in your shop today.</Text>
         </View>
         <View style={styles.datePill}>
-          <Text style={styles.datePillText}>▦ Mon, 15 Oct 2026</Text>
+          <Text style={styles.datePillText}>▦ {localDate()}</Text>
         </View>
       </View>
 
@@ -107,11 +87,11 @@ export default function DashboardScreen() {
             <View style={[styles.statIconWrap, { backgroundColor: COLORS.primaryLight }]}>
               <Text style={styles.statIcon}>📦</Text>
             </View>
-            <Text style={[styles.statChange, { color: COLORS.success }]}>↑ +12%</Text>
+            
           </View>
           <Text style={styles.statLabel}>Total Products</Text>
-          <Text style={styles.statValue}>{120 + inventory.length - 12}</Text>
-          <Text style={styles.statSub}>vs last month</Text>
+          <Text style={styles.statValue}>{inventory.length}</Text>
+          <Text style={styles.statSub}>current inventory</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -122,11 +102,11 @@ export default function DashboardScreen() {
             <View style={[styles.statIconWrap, { backgroundColor: COLORS.successBg }]}>
               <Text style={styles.statIcon}>₹</Text>
             </View>
-            <Text style={[styles.statChange, { color: COLORS.success }]}>↑ 8%</Text>
+            
           </View>
           <Text style={styles.statLabel}>Total Stock Value</Text>
-          <Text style={styles.statValue}>₹28,450</Text>
-          <Text style={styles.statSub}>vs last month</Text>
+          <Text style={styles.statValue}>{formatINR(stockValue)}</Text>
+          <Text style={styles.statSub}>current inventory</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -137,10 +117,10 @@ export default function DashboardScreen() {
             <View style={[styles.statIconWrap, { backgroundColor: COLORS.dangerBg }]}>
               <Text style={styles.statIcon}>⚠️</Text>
             </View>
-            <Text style={[styles.statChange, { color: COLORS.danger }]}>+ 2</Text>
+            
           </View>
           <Text style={styles.statLabel}>Low Stock Items</Text>
-          <Text style={styles.statValue}>8</Text>
+          <Text style={styles.statValue}>{LOW_STOCK_DASH.length}</Text>
           <Text style={styles.statSub}>items need restock</Text>
         </TouchableOpacity>
 
@@ -154,7 +134,7 @@ export default function DashboardScreen() {
             </View>
           </View>
           <Text style={styles.statLabel}>Expiring Soon</Text>
-          <Text style={styles.statValue}>6</Text>
+          <Text style={styles.statValue}>{EXPIRING_DASH.length}</Text>
           <Text style={styles.statSub}>within 30 days</Text>
         </TouchableOpacity>
       </View>
@@ -162,7 +142,7 @@ export default function DashboardScreen() {
       {/* Sales Overview Card */}
       <View style={styles.panel}>
         <View style={styles.panelHeader}>
-          <Text style={styles.panelTitle}>Sales Overview</Text>
+          <Text style={styles.panelTitle}>Sales Overview (Demo)</Text>
           <TouchableOpacity
             onPress={() =>
               setNotice({
@@ -230,7 +210,7 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         </View>
         {NEARBY_EXCHANGE.map((item) => (
-          <View key={item.name} style={styles.nearbyRow}>
+          <View key={item.id ?? item.name} style={styles.nearbyRow}>
             <View style={styles.nearbyEmojiWrap}>
               <Text style={{ fontSize: 22 }}>{item.emoji}</Text>
             </View>
@@ -281,7 +261,7 @@ export default function DashboardScreen() {
               onPress={() =>
                 setNotice({
                   title: 'Restock Request',
-                  message: `Restock initiated for ${item.name}. Current stock: ${item.stock}, Minimum required: ${item.minimum}.`,
+                  message: `Suggested restock for ${item.name}. No purchase order has been sent. Current stock: ${item.stock}, Minimum required: ${item.minimum}.`,
                 })
               }
             >
@@ -403,7 +383,7 @@ export default function DashboardScreen() {
         </View>
         {AI_RECS.map((rec) => (
           <TouchableOpacity
-            key={rec.product}
+            key={rec.id}
             style={styles.aiRecRow}
             onPress={() => navigate('AISuggestions')}
           >
