@@ -22,14 +22,16 @@ const CATEGORIES = [
   'Other',
 ];
 
-function getStockStatus(qty) {
+const { stockThreshold } = require('../domain/retail');
+
+function getStockStatus(qty, minimum) {
   if (qty === 0) return { label: 'Out of Stock', bg: COLORS.dangerBg, color: COLORS.danger };
-  if (qty <= 10) return { label: 'Low Stock', bg: COLORS.warningBg, color: COLORS.warning };
+  if (qty <= minimum) return { label: 'Low Stock', bg: COLORS.warningBg, color: COLORS.warning };
   return { label: 'In Stock', bg: COLORS.successBg, color: COLORS.success };
 }
 
 export default function InventoryScreen() {
-  const { inventory, addProduct, updateProduct, deleteProduct, navigate } = useZosto();
+  const { inventory, addProduct, updateProduct, deleteProduct, navigate, settings } = useZosto();
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -164,7 +166,7 @@ export default function InventoryScreen() {
 
         {/* Product Cards */}
         {filtered.map((item) => {
-          const st = getStockStatus(item.quantity);
+          const st = getStockStatus(item.quantity, stockThreshold(item, settings.lowStock));
           return (
             <View key={item.id} style={styles.itemCard}>
               <View style={styles.itemTop}>
