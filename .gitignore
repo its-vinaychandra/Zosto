@@ -32,3 +32,8 @@ yarn-error.*
 Thumbs.db
 *.pem
 .env*.local
+
+# Local environment configuration and credentials
+.env
+.env.*
+!.env.example
