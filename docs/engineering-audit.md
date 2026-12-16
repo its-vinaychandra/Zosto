@@ -1,37 +1,34 @@
-# Engineering audit and development plan
+# Engineering audit and release checklist
 
-## Scope
+## Scope and decisions
 
-Static review of the connected mobile repository: application shell, context, product creation, inventory, expiry, orders, dashboard, sales/recommendations, authentication and package/build configuration. The separately described Node.js/Express/MongoDB backend and Netlify deployment were not accessible. No production credentials or customer data are needed for this review.
+The connected repository originally contained the Expo mobile demo, not the separately described backend or deployment. This branch adds an independent Express/MongoDB API and a separate Live Inventory screen rather than claiming to migrate an inaccessible backend. Existing demo workflows remain intact and are labeled as demo functionality.
 
-## Improvements on this branch
+## Implemented
 
-- Shared pure JavaScript domain functions for inventory validation, calendar dates and stock thresholds.
-- Product creation validates quantity, price and unique SKU; the per-product threshold preserves zero.
-- Expiry uses the device's current calendar date, validates input and rejects impossible dates.
-- Orders validate numeric inputs and use actual creation dates.
-- Dashboard totals, stock indicators and alert counts derive from current local state.
-- Restocking suggestions use a transparent threshold-based baseline; they are not ML forecasts.
-- Authentication screen clearly identifies demo access and no longer collects passwords.
-- Environment-file ignore rules and a dependency-free domain test suite.
+- Shared JavaScript domain logic for product validation, expiry dates, stock thresholds and rule-based restocking.
+- Inventory-driven dashboard and alert counts, actual order timestamps, explicit demo authentication and synthetic contact fixtures.
+- New API with salted scrypt passwords, random hashed session tokens, expiry, logout, owner-scoped inventory CRUD, normalized SKU indexes, pagination and revision checks.
+- Live inventory screen, configurable API URL, timeouts, loading/error handling and separate demo/live identities.
+- API setup and endpoint documentation, README, automated test definitions and GitHub Actions workflow.
 
-## Remaining risks and acceptance criteria
+## Verification
 
-| Priority | Risk | Acceptance criterion |
+On the development branch, 21 dependency-free Node.js unit tests passed locally (15 retail tests and 6 security/validation tests). The five source/test files used for that run were verified against the GitHub blob SHA values. This result does not establish mobile build, database connectivity or production readiness.
+
+The MongoDB integration suite and Android bundle are defined in CI but not verified as passing. The local execution environment cannot resolve GitHub and does not have access to the user's MongoDB instance. A production deployment has not been attempted.
+
+## Release checklist
+
+| Priority | Remaining requirement | Acceptance criterion |
 | --- | --- | --- |
-| Critical | In-memory records are lost on restart | Verified persistent API operations and restart/reload tests |
-| Critical | No verified authentication or authorization | Backend identity verification, securely stored tokens, tenant isolation and negative authorization tests |
-| High | Sample sales data and exchange offers | Real transaction-backed calculations; empty and failure states |
-| High | Sample contact details in fixtures | Replace with explicitly synthetic records; do not enter real customer data |
-| High | Unverified deployment and platform dependencies | Successful clean install, Android/iOS smoke tests and web deployment verification |
-| High | No actual demand forecasting | Historical sales validation, baseline comparison and backtesting before introducing ML |
-| High | No end-to-end testing | Integration tests covering API failures, stock changes, orders and access control |
-| Medium | Incomplete error/loading/offline states | Explicit offline, retry and empty-state behaviour with accessibility checks |
+| Critical | Database and HTTP integration verification | Run integration tests against an isolated MongoDB database, test restart persistence |
+| Critical | Mobile build and device testing | Successful clean install, bundle, device smoke test and live CRUD |
+| Critical | Production identity and security | TLS, email verification, recovery, rate-limit review, account abuse prevention and independent security review |
+| High | Live orders, expiry, customers, suppliers | Authenticated endpoints, persistent UI workflows and tenant isolation tests |
+| High | Sales analytics and reconciliation | Actual transaction-backed totals and stock changes; no fabricated metrics |
+| High | Demand forecasting | Real historical data, time-based backtesting and baseline comparison |
+| High | Release operations | Dependency lockfile for server, CI results, deployment, logging, backups and monitoring |
+| Medium | UI accessibility and offline behavior | Screen-reader, contrast, device and failure-state tests |
 
-## Proposed target architecture (not implemented here)
-
-Mobile client -> authenticated REST API (Node.js/Express) -> MongoDB. Keep all provider keys and database credentials server-side. Use a deterministic replenishment baseline, then evaluate demand forecasts against historical data. If an LLM is introduced, use it to explain verified calculations rather than invent stock or sales figures.
-
-## Validation
-
-Run `npm test` for the pure domain suite and `npm ci` followed by `npm start` for app smoke testing. These are separate checks; passing domain tests does not establish device compatibility, secure authentication or production readiness.
+No live AI or paid model is used. Recommendations are a transparent stock-threshold baseline. The existing demo's sales charts and stock exchange offers remain sample data. Actual forecasting and an AI explanation layer should only be added after reliable historical data and evaluated business logic are available.
