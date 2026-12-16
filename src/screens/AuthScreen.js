@@ -18,17 +18,11 @@ export default function AuthScreen({ mode = 'login' }) {
   const [name, setName] = useState('');
   const [storeName, setStoreName] = useState('');
   const [storeLocation, setStoreLocation] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
     setError('');
-    if (!email.trim() || !password) {
-      setError('Please enter your email address and password.');
-      return;
-    }
     if (isSignup && !name.trim()) {
       setError('Please enter your full name.');
       return;
@@ -41,8 +35,8 @@ export default function AuthScreen({ mode = 'login' }) {
     try {
       const userObj = {
         uid: `uid-${Date.now()}`,
-        name: name.trim() || email.split('@')[0] || 'Ramesh Kumar',
-        email: email.trim().toLowerCase(),
+        name: name.trim() || 'Demo Shopkeeper',
+        email: 'demo@example.invalid',
         role,
         storeName: storeName.trim() || 'Ramesh Stores',
         storeLocation: storeLocation.trim() || 'Nellore, Andhra Pradesh',
@@ -53,7 +47,7 @@ export default function AuthScreen({ mode = 'login' }) {
       }
       navigate('Dashboard');
     } catch (e) {
-      setError(e.message || 'Authentication failed. Please try again.');
+      setError(e.message || 'Unable to open demo. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -71,13 +65,6 @@ export default function AuthScreen({ mode = 'login' }) {
     navigate('Dashboard');
   };
 
-  const handleForgotPassword = () => {
-    if (!email.trim()) {
-      setError('Enter your email address first to reset password.');
-      return;
-    }
-    Alert.alert('Password Reset', `Password reset instructions sent to ${email.trim()}.`);
-  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -96,12 +83,12 @@ export default function AuthScreen({ mode = 'login' }) {
         </View>
 
         <Text style={styles.title}>
-          {isSignup ? 'Create Your Zosto Account' : 'Welcome to Zosto'}
+          {isSignup ? 'Create a Demo Profile' : 'Explore Zosto Demo'}
         </Text>
         <Text style={styles.subtitle}>
           {isSignup
-            ? 'Start managing your business smarter.'
-            : 'Login to manage your inventory smarter.'}
+            ? 'Try a local sample store profile.'
+            : 'Explore the prototype without credentials.'}
         </Text>
 
         {isSignup && (
@@ -153,36 +140,13 @@ export default function AuthScreen({ mode = 'login' }) {
           </>
         )}
 
-        <Text style={styles.label}>Email address</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter your email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
-
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder={isSignup ? 'At least 6 characters' : 'Enter your password'}
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-
-        {!isSignup && (
-          <TouchableOpacity style={styles.forgotBtn} onPress={handleForgotPassword}>
-            <Text style={styles.forgotText}>Forgot Password?</Text>
-          </TouchableOpacity>
-        )}
+        <Text style={styles.subtitle}>Demo only: no real account, password or email verification. Do not enter personal information.</Text>
 
         {!!error && <Text style={styles.errorText}>{error}</Text>}
 
         <TouchableOpacity style={styles.primaryBtn} onPress={handleSubmit} disabled={loading}>
           <Text style={styles.primaryBtnText}>
-            {loading ? 'Please wait...' : isSignup ? 'Sign Up' : 'Login'}
+            {loading ? 'Please wait...' : isSignup ? 'Create Demo Profile' : 'Open Demo'}
           </Text>
         </TouchableOpacity>
 
@@ -198,7 +162,7 @@ export default function AuthScreen({ mode = 'login' }) {
 
         <View style={styles.switchRow}>
           <Text style={styles.switchText}>
-            {isSignup ? 'Already have an account? ' : "Don't have an account? "}
+            {isSignup ? 'Prefer the default demo? ' : "Want to customize the demo? "}
           </Text>
           <TouchableOpacity onPress={() => setIsSignup(!isSignup)}>
             <Text style={styles.switchLink}>{isSignup ? 'Login' : 'Sign Up'}</Text>
