@@ -2,21 +2,23 @@ import React,{useState} from 'react';
 import {View,Text,TextInput,TouchableOpacity,ScrollView,StyleSheet,Alert} from 'react-native';
 import {configured,request} from '../api/client';
 import {COLORS,formatINR} from '../theme/colors';
+import LiveExpiryPanel from './LiveExpiryPanel';
 const empty={name:'',sku:'',category:'',quantity:'',price:'',lowStock:'10'};
 export default function LiveInventoryScreen(){
   const [token,setToken]=useState(null),[account,setAccount]=useState(null);
   const [register,setRegister]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[storeName,setStoreName]=useState('');
   const [items,setItems]=useState([]),[cursor,setCursor]=useState(null),[summary,setSummary]=useState(null),[suggestions,setSuggestions]=useState(null);
+  const [expiry,setExpiry]=useState(null);
   const [form,setForm]=useState(empty),[editing,setEditing]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  function clearSession(){setToken(null);setAccount(null);setItems([]);setCursor(null);setSummary(null);setSuggestions(null);setEditing(null);setForm(empty);setPassword('');}
+  function clearSession(){setToken(null);setAccount(null);setItems([]);setCursor(null);setSummary(null);setSuggestions(null);setExpiry(null);setEditing(null);setForm(empty);setPassword('');}
   async function run(action){
     if(busy)return;
     setBusy(true);setError('');
     try{await action();}catch(e){if(e.status===401&&token)clearSession();setError(e.message || 'Request failed.');}finally{setBusy(false);}
   }
   async function refresh(t){
-    const [page,totals,recs]=await Promise.all([request('/products',{token:t}),request('/insights/summary',{token:t}),request('/insights/restock',{token:t})]);
-    setItems(page.items);setCursor(page.nextCursor);setSummary(totals);setSuggestions(recs);
+    const [page,totals,recs,batches]=await Promise.all([request('/products',{token:t}),request('/insights/summary',{token:t}),request('/insights/restock',{token:t}),request('/expiry',{token:t})]);
+    setItems(page.items);setCursor(page.nextCursor);setSummary(totals);setSuggestions(recs);setExpiry(batches);
   }
   async function signIn(){
     const result=await request('/auth/'+(register?'register':'login'),{method:'POST',body:{email,password,...(register?{storeName}:{})}});
@@ -68,6 +70,7 @@ export default function LiveInventoryScreen(){
       {suggestions?.items.length===0&&<Text style={styles.sub}>No products need restocking.</Text>}
       {suggestions?.truncated&&<Text style={styles.sub}>Showing the first 100 recommendations.</Text>}
       </View>
+      <LiveExpiryPanel token={token} busy={busy} run={run} data={expiry} onRefresh={()=>refresh(token)}/>
     </>}
   </ScrollView>;
 }
