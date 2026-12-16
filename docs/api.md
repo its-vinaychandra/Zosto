@@ -23,6 +23,16 @@ Copy server/.env.example to server/.env. Set MONGODB_URI and MONGODB_DB. The def
 
 Registration/login return a token, expiration timestamp and public user record. Send Authorization: Bearer TOKEN for protected routes. Do not log tokens or put them in URLs. Sessions are stored as token digests, expire after 24 hours and can be revoked by logout. Product IDs belonging to another account return 404. Duplicate normalized SKUs or stale revisions return 409. Quantities and thresholds must be non-negative integers; price must be a finite non-negative number. The API uses bounded payloads and rate limits.
 
+## Expiry tracking
+
+| Method | Path (prefix /api) | Body / query |
+| --- | --- | --- |
+| GET | /expiry | Optional after cursor; returns items, nextCursor, summary and UTC asOf date |
+| POST | /expiry | name, batch, expiryDate (YYYY-MM-DD), positive integer quantity |
+| PATCH | /expiry/:id/close | current revision |
+
+All three endpoints require a bearer session and scope records to the authenticated owner. Expiry alerts count active batches whose date is before today (expired) or today through seven days ahead (expiring soon), using the UTC calendar. Closed batches remain visible but no longer trigger alerts. Closing a batch does not change product stock or represent a sale or disposal transaction. The expiryBatches collection has owner/cursor and owner/closure/date indexes. Batch-to-inventory reconciliation is not implemented yet.
+
 ## Persistence
 
 Collections: users (unique email), sessions (unique token digest and TTL expiration), products (unique owner + normalized SKU). The server creates indexes on startup. No default demo data is imported into a live account.
