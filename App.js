@@ -67,6 +67,14 @@ function MainShell() {
   const notificationCount = lowStockCount + expiryCount;
   const openOrderCount = orders.filter(order => order.status === 'Processing' || order.status === 'Out for Delivery').length;
 
+  if (currentScreen === 'LiveInventory') return (
+    <SafeAreaView style={styles.safeArea}>
+      <TouchableOpacity accessibilityRole="button" style={{padding:14}} onPress={()=>navigate('Dashboard')}>
+        <Text style={{color:COLORS.primary,fontWeight:'700'}}>← Return to demo</Text>
+      </TouchableOpacity>
+      <LiveInventoryScreen />
+    </SafeAreaView>
+  );
   if (currentScreen === 'Landing') return <LandingScreen />;
   if (currentScreen === 'Login') return <AuthScreen mode="login" />;
   if (currentScreen === 'Signup') return <AuthScreen mode="signup" />;
@@ -75,8 +83,6 @@ function MainShell() {
     switch (currentScreen) {
       case 'Dashboard':
         return <DashboardScreen />;
-      case 'LiveInventory':
-        return <LiveInventoryScreen />;
       case 'Inventory':
         return <InventoryScreen />;
       case 'AddProduct':
