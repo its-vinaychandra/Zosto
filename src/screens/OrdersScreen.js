@@ -12,6 +12,8 @@ import {
 import { COLORS, formatINR } from '../theme/colors';
 import { useZosto } from '../context/ZostoContext';
 
+const { localDate, nonnegativeNumber } = require('../domain/retail');
+
 const STATUS_TABS = ['All Orders', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
 const ORDER_STATUSES = ['Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
 
@@ -71,17 +73,18 @@ export default function OrdersScreen() {
   };
 
   const handleCreateOrder = () => {
-    const qty = Number(form.quantity);
-    const prc = Number(form.price);
-    if (!form.customer.trim() || !form.phone.trim() || !form.product.trim() || qty < 1 || prc <= 0) {
+    const qty = nonnegativeNumber(form.quantity);
+    const prc = nonnegativeNumber(form.price);
+    if (!form.customer.trim() || !form.phone.trim() || !form.product.trim() || !Number.isInteger(qty) || qty < 1 || prc === null || prc <= 0) {
       Alert.alert('Invalid Order', 'Please enter customer, phone, product, quantity, and price.');
       return;
     }
-    const newId = `ORD-2026-${String(Date.now()).slice(-4)}`;
+    const now = new Date();
+    const newId = `ORD-${now.getFullYear()}-${now.getTime()}`;
     const newOrder = {
       id: newId,
-      date: '2026-10-16',
-      time: '10:30 AM',
+      date: localDate(now),
+      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       customer: form.customer.trim(),
       phone: form.phone.trim(),
       address: form.address.trim() || 'Nellore, AP',
