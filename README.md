@@ -19,7 +19,7 @@ A cross-platform retail management project with a mobile demo and an authenticat
 
 Zosto explores how digital inventory management can help retailers monitor stock, track expiry, organize orders and make better replenishment decisions. The goal is to reduce avoidable inventory waste and simplify everyday store operations.
 
-**Development status:** an engineering prototype with an offline-style, in-memory demo and a separate live inventory and expiry implementation. Backend code is included; successful installation, database integration, device testing and deployment must be verified before production use.
+**Development status:** an engineering prototype with an offline-style, in-memory demo and a separate live inventory and expiry implementation. Backend code is included; GitHub Actions passed clean installation, MongoDB integration tests and Android bundle export; physical-device testing and deployment remain necessary before production use.
 
 ## What it does
 
@@ -77,8 +77,6 @@ Prerequisites: Node.js 22+, npm, MongoDB 7 or compatible, and an Expo-compatible
 ```bash
 git clone https://github.com/its-vinaychandra/Zosto.git
 cd Zosto
-# While this work is under review:
-git switch improvements/phase-1-documentation
 npm ci
 npm start
 ```
@@ -109,7 +107,7 @@ npm test
 
 Set `TEST_MONGODB_URI` to a dedicated test MongoDB instance to enable the integration test. It creates and removes a randomly named test database. Without this variable the integration case is skipped.
 
-GitHub Actions defines domain, MongoDB integration and Android bundle checks. A configured workflow is not proof of a passing build; inspect the actual workflow results. No production service or paid AI API is needed for the tests.
+GitHub Actions defines domain, MongoDB integration and Android bundle checks. The upgrade passed all three jobs in [CI run 9](https://github.com/its-vinaychandra/Zosto/actions/runs/49786870778). Check newer runs after subsequent changes. No production service or paid AI API is needed for the tests.
 
 ## Project structure
 
@@ -140,7 +138,8 @@ Zosto/
 - [x] Backend implementation and live inventory screen
 - [x] Account-scoped inventory and revision checks
 - [x] Unit and integration test definitions and CI configuration
-- [ ] Verify clean install, database tests, Android bundle and device smoke test
+- [x] Verify clean install, database tests and Android bundle in GitHub Actions
+- [ ] Verify physical-device smoke test
 - [x] Add owner-scoped live expiry tracking and alert summaries
 - [ ] Extend live mode to orders, customers and suppliers
 - [ ] Transaction-backed sales analytics and stock reconciliation
