@@ -18,16 +18,16 @@ The connected repository originally contained the Expo mobile demo, not the sepa
 
 On the development branch, 21 dependency-free Node.js unit tests passed locally (15 retail tests and 6 security/validation tests). The five source/test files used for that run were verified against the GitHub blob SHA values. This result does not establish mobile build, database connectivity or production readiness.
 
-Four additional expiry unit cases and batch isolation/closure integration assertions have been written; their execution has not been verified.
+Four additional expiry unit cases and batch isolation/closure integration assertions were added. GitHub Actions run 9 completed successfully, including the domain, MongoDB API and Android bundle jobs.
 
-The MongoDB integration suite and Android bundle are defined in CI but not verified as passing. The local execution environment cannot resolve GitHub and does not have access to the user's MongoDB instance. A production deployment has not been attempted.
+The [CI run](https://github.com/its-vinaychandra/Zosto/actions/runs/49786870778) verified MongoDB integration against a test database and Android bundle export. The upgrade was merged into master. The user's live MongoDB instance, physical-device behavior and production deployment remain unverified.
 
 ## Release checklist
 
 | Priority | Remaining requirement | Acceptance criterion |
 | --- | --- | --- |
-| Critical | Database and HTTP integration verification | Run integration tests against an isolated MongoDB database, test restart persistence |
-| Critical | Mobile build and device testing | Successful clean install, bundle, device smoke test and live CRUD |
+| Critical | Database and HTTP integration verification | CI integration tests passed; test restart persistence and deployed database connectivity |
+| Critical | Mobile build and device testing | CI clean install and bundle passed; verify device smoke test and live CRUD |
 | Critical | Production identity and security | TLS, email verification, recovery, rate-limit review, account abuse prevention and independent security review |
 | High | Live orders, customers, suppliers and expiry-stock reconciliation | Authenticated endpoints, persistent UI workflows and tenant isolation tests |
 | High | Sales analytics and reconciliation | Actual transaction-backed totals and stock changes; no fabricated metrics |
