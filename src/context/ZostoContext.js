@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 
+const { stockThreshold } = require('../domain/retail');
+
 const ZostoContext = createContext(null);
 
 export const INITIAL_INVENTORY = [
@@ -249,14 +251,14 @@ export function ZostoProvider({ children }) {
     const newItem = {
       id: Date.now(),
       name: product.name,
-      sku: product.sku || `SKU-${String(Date.now()).slice(-5)}`,
+      sku: product.sku || `SKU-${Date.now()}`,
       category: product.category || 'Groceries',
       quantity: Number(product.quantity) || 0,
       price: Number(product.sellingPrice ?? product.price) || 0,
       emoji: product.emoji || '📦',
       brand: product.brand || '',
       unit: product.unit || 'Pieces',
-      lowStock: Number(product.lowStock) || 10,
+      lowStock: stockThreshold(product, settings.lowStock),
       supplier: product.supplier || '',
     };
     setInventory((prev) => [newItem, ...prev]);
