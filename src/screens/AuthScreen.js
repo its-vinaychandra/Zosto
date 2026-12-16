@@ -57,7 +57,7 @@ export default function AuthScreen({ mode = 'login' }) {
     setUser({
       uid: 'demo-ramesh-001',
       name: 'Ramesh Kumar',
-      email: 'rameshstore@gmail.com',
+      email: 'demo@example.invalid',
       role: 'shopkeeper',
       storeName: 'Ramesh Stores',
       storeLocation: 'Nellore, Andhra Pradesh',
