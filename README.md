@@ -10,15 +10,15 @@ Zosto is a cross-platform retail inventory and business-management application d
 
 | Module | Current implementation |
 | --- | --- |
-| Dashboard | Business overview and navigation |
+| Dashboard | Business overview, calculated inventory KPIs and notification counts |
 | Inventory | Product listing, adding, editing and deleting through local state |
-| Expiry alerts | Expiry tracking interface with sample records |
+| Expiry alerts | Calendar-based expiry tracking and validated dates using sample records |
 | Stock exchange | Stock movement and transfer interface |
 | Orders | Order management interface |
-| Sales analytics | Charts and metrics using predefined sample data |
-| Restocking suggestions | Demonstration of recommendation and reorder workflows; not live AI |
+| Sales analytics | Charts and metrics clearly labeled as sample data |
+| Restocking suggestions | Rule-based suggestions from current inventory and stock thresholds; not live AI |
 | Customers and suppliers | Management screens backed by local state |
-| Authentication | Demonstration login and registration screens; not secure authentication |
+| Authentication | Explicit demo profile and access; no password collection or secure authentication |
 | Store settings | Store profile, location and notification preferences |
 
 ## Technology stack
@@ -30,6 +30,13 @@ Zosto is a cross-platform retail inventory and business-management application d
 
 The project owner also identifies Node.js, Express.js, MongoDB, REST APIs and Netlify as part of the broader project stack. Their implementation and deployment are not included or verified in this mobile repository.
 
+## Languages and implementation
+
+- JavaScript: application screens, React components, shared state and domain logic.
+- JSON: package metadata, dependency lockfile and Expo build configuration.
+- Markdown: project documentation and engineering audit.
+- CommonJS JavaScript: dependency-free Node.js domain tests.
+
 ## Architecture
 
 ```mermaid
@@ -38,6 +45,7 @@ flowchart TD
     B --> C[Retail screens]
     C --> D[React Context provider]
     D --> E[In-memory state and sample records]
+    C --> F[Pure domain logic: validation, expiry, restocking]
 ```
 
 The next architectural milestone is to connect the mobile client to validated, authenticated API endpoints backed by persistent storage.
@@ -79,6 +87,10 @@ Zosto/
     └── theme/              # Shared visual theme
 ```
 
+## Tests
+
+Run `npm test` with a compatible Node.js installation. The suite covers date validation, expiry, stock thresholds, restocking and duplicate SKUs. Device smoke tests and backend integration tests remain outstanding.
+
 ## Roadmap
 
 - [ ] Verify the backend source and API contracts.
@@ -86,7 +98,8 @@ Zosto/
 - [ ] Implement secure authentication and store-level authorization.
 - [ ] Replace hardcoded analytics and notification values with calculated data.
 - [ ] Implement and evaluate a deterministic restocking baseline before adding AI forecasting.
-- [ ] Introduce automated tests, validation and continuous integration.
+- [x] Introduce shared domain validation and unit test suite.
+- [ ] Add continuous integration and end-to-end tests.
 - [ ] Verify deployment and publish screenshots and a demonstration.
 
 ## Security and data
