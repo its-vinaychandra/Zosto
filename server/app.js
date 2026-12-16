@@ -6,16 +6,20 @@ const {rateLimit}=require('express-rate-limit');
 const {ObjectId}=require('mongodb');
 const {HttpError,credentials,productInput,revision}=require('./validation');
 const {hashPassword,verifyPassword,digestToken,issueToken,readBearer}=require('./security');
-const {restockRecommendations}=require('../src/domain/retail');
+const {restockRecommendations,daysUntil}=require('../src/domain/retail');
+const {batchInput,batchStatus,utcDay}=require('./expiry');
 
 async function createApp(db, options={}) {
   const users=db.collection('users'), sessions=db.collection('sessions'), products=db.collection('products');
+  const batches=db.collection('expiryBatches');
   await Promise.all([
     users.createIndex({email:1},{unique:true}),
     sessions.createIndex({tokenHash:1},{unique:true}),
     sessions.createIndex({expiresAt:1},{expireAfterSeconds:0}),
     products.createIndex({ownerId:1,skuKey:1},{unique:true}),
-    products.createIndex({ownerId:1,_id:1})
+    products.createIndex({ownerId:1,_id:1}),
+    batches.createIndex({ownerId:1,_id:1}),
+    batches.createIndex({ownerId:1,closed:1,expiryDate:1})
   ]);
   const dummyHash=await hashPassword('not a real account password');
   const app=express();
@@ -105,6 +109,37 @@ async function createApp(db, options={}) {
       {$group:{_id:null,products:{$sum:1},units:{$sum:'$quantity'},stockValue:{$sum:{$multiply:['$quantity','$price']}},lowStock:{$sum:{$cond:[{$lte:['$quantity','$lowStock']},1,0]}}}}
     ]).toArray();
     res.json(summary?{products:summary.products,units:summary.units,stockValue:summary.stockValue,lowStock:summary.lowStock}:{products:0,units:0,stockValue:0,lowStock:0});
+  });
+  const publicBatch=(b,today)=>({id:String(b._id),name:b.name,batch:b.batch,expiryDate:b.expiryDate,quantity:b.quantity,closed:b.closed,revision:b.revision,status:batchStatus(b,today),daysLeft:daysUntil(b.expiryDate,today)});
+  app.get('/api/expiry',auth,async(req,res)=>{
+    const today=utcDay();
+    const filter={ownerId:req.ownerId};
+    if(req.query.after!==undefined)filter._id={$gt:objectId(req.query.after)};
+    const rows=await batches.find(filter).sort({_id:1}).limit(101).toArray();
+    const items=rows.slice(0,100).map(b=>publicBatch(b,today));
+    const nextWeek=new Date(today+'T00:00:00Z');nextWeek.setUTCDate(nextWeek.getUTCDate()+7);
+    const end=nextWeek.toISOString().slice(0,10);
+    const [expired,soon,active]=await Promise.all([
+      batches.countDocuments({ownerId:req.ownerId,closed:false,expiryDate:{$lt:today}}),
+      batches.countDocuments({ownerId:req.ownerId,closed:false,expiryDate:{$gte:today,$lte:end}}),
+      batches.countDocuments({ownerId:req.ownerId,closed:false})
+    ]);
+    res.json({items,nextCursor:rows.length>100?items.at(-1).id:null,summary:{expired,soon,active},asOf:today});
+  });
+  app.post('/api/expiry',auth,async(req,res)=>{
+    const doc={...batchInput(req.body),ownerId:req.ownerId,closed:false,revision:1,createdAt:new Date()};
+    const result=await batches.insertOne(doc);
+    res.status(201).json(publicBatch({...doc,_id:result.insertedId},utcDay()));
+  });
+  app.patch('/api/expiry/:id/close',auth,async(req,res)=>{
+    const filter={ownerId:req.ownerId,_id:objectId(req.params.id)};
+    const rev=revision(req.body?.revision);
+    const updated=await batches.findOneAndUpdate({...filter,closed:false,revision:rev},{$set:{closed:true,closedAt:new Date()},$inc:{revision:1}},{returnDocument:'after'});
+    if(!updated){
+      if(await batches.findOne(filter,{projection:{_id:1}}))throw new HttpError(409,'Batch changed or already closed. Refresh and try again.');
+      throw new HttpError(404,'Batch not found.');
+    }
+    res.json(publicBatch(updated,utcDay()));
   });
   app.use((req,res)=>res.status(404).json({error:'Route not found.'}));
   app.use((err,req,res,next)=>{
