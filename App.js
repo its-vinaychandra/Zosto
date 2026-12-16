@@ -29,13 +29,15 @@ import {
   SettingsScreen,
 } from './src/screens/RemainingScreens';
 
+const { restockRecommendations, daysUntil } = require('./src/domain/retail');
+
 const NAV_ITEMS = [
   { id: 'Dashboard', label: 'Dashboard', icon: '🏠' },
   { id: 'Inventory', label: 'My Inventory', icon: '📦' },
   { id: 'AddProduct', label: 'Add Product', icon: '➕' },
   { id: 'Expiry', label: 'Expiry Alerts', icon: '◷' },
   { id: 'StockExchange', label: 'Stock Exchange', icon: '⇄' },
-  { id: 'Orders', label: 'Orders', icon: '🛒', badge: '3' },
+  { id: 'Orders', label: 'Orders', icon: '🛒' },
   { id: 'SalesAnalysis', label: 'Sales Analytics', icon: '📊' },
   { id: 'AISuggestions', label: 'AI Suggestions', icon: '🤖' },
   { id: 'Customers', label: 'Customers', icon: '👥' },
@@ -54,9 +56,14 @@ const BOTTOM_TABS = [
 ];
 
 function MainShell() {
-  const { currentScreen, navigate, user, settings } = useZosto();
+  const { currentScreen, navigate, user, settings, inventory, expiryItems, notifications, orders } = useZosto();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+
+  const lowStockCount = notifications.lowStock ? restockRecommendations(inventory, settings.lowStock).length : 0;
+  const expiryCount = notifications.expiry ? expiryItems.filter(item => { const days = daysUntil(item.expiryDate); return !item.sold && Number.isFinite(days) && days <= 7; }).length : 0;
+  const notificationCount = lowStockCount + expiryCount;
+  const openOrderCount = orders.filter(order => order.status === 'Processing' || order.status === 'Out for Delivery').length;
 
   if (currentScreen === 'Landing') return <LandingScreen />;
   if (currentScreen === 'Login') return <AuthScreen mode="login" />;
@@ -127,9 +134,7 @@ function MainShell() {
             onPress={() => setNotifOpen(!notifOpen)}
           >
             <Text style={{ fontSize: 16 }}>🔔</Text>
-            <View style={styles.notifBadge}>
-              <Text style={styles.notifBadgeText}>2</Text>
-            </View>
+            {notificationCount > 0 && <View style={styles.notifBadge}><Text style={styles.notifBadgeText}>{notificationCount}</Text></View>}
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -148,8 +153,8 @@ function MainShell() {
         <View style={styles.notifBanner}>
           <View style={{ flex: 1 }}>
             <Text style={styles.notifTitle}>Notifications</Text>
-            <Text style={styles.notifItem}>• 8 products are running low in stock.</Text>
-            <Text style={styles.notifItem}>• 6 products are expiring soon.</Text>
+            <Text style={styles.notifItem}>• {lowStockCount} products need restocking.</Text>
+            <Text style={styles.notifItem}>• {expiryCount} batches are expired or expiring within 7 days.</Text>
           </View>
           <TouchableOpacity onPress={() => setNotifOpen(false)}>
             <Text style={{ fontSize: 16, color: COLORS.textMuted }}>✕</Text>
@@ -222,9 +227,9 @@ function MainShell() {
                     >
                       {item.label}
                     </Text>
-                    {item.badge && (
+                    {item.id === 'Orders' && openOrderCount > 0 && (
                       <View style={styles.drawerBadge}>
-                        <Text style={styles.drawerBadgeText}>{item.badge}</Text>
+                        <Text style={styles.drawerBadgeText}>{openOrderCount}</Text>
                       </View>
                     )}
                   </TouchableOpacity>
