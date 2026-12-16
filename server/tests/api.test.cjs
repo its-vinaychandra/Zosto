@@ -41,6 +41,15 @@ test('live MongoDB: authentication, CRUD, isolation, insights and revocation',{s
     assert.equal((await call('/insights/restock','GET',undefined,ta)).data.items.length,0);
     assert.equal((await call('/products/'+id,'DELETE',{revision:2},ta)).status,204);
     assert.equal((await call('/products','GET',undefined,ta)).data.items.length,0);
+    const batch=await call('/expiry','POST',{name:'Milk',batch:'B-1',expiryDate:'2000-01-01',quantity:5},ta);
+    assert.equal(batch.status,201);assert.equal(batch.data.status,'Expired');
+    assert.equal((await call('/expiry','GET',undefined,tb)).data.items.length,0);
+    assert.equal((await call('/expiry/'+batch.data.id+'/close','PATCH',{revision:1},tb)).status,404);
+    assert.equal((await call('/expiry','GET',undefined,ta)).data.summary.expired,1);
+    assert.equal((await call('/expiry','POST',{name:'Milk',batch:'B-2',expiryDate:'2027-02-29',quantity:5},ta)).status,400);
+    assert.equal((await call('/expiry/'+batch.data.id+'/close','PATCH',{revision:1},ta)).status,200);
+    assert.equal((await call('/expiry/'+batch.data.id+'/close','PATCH',{revision:1},ta)).status,409);
+    assert.equal((await call('/expiry','GET',undefined,ta)).data.summary.expired,0);
     assert.equal((await call('/auth/logout','POST',undefined,ta)).status,204);
     assert.equal((await call('/products','GET',undefined,ta)).status,401);
     await db.collection('sessions').updateMany({},{$set:{expiresAt:new Date(0)}});
