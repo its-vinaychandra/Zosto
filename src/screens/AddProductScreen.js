@@ -12,6 +12,8 @@ import {
 import { COLORS } from '../theme/colors';
 import { useZosto } from '../context/ZostoContext';
 
+const { validateProduct } = require('../domain/retail');
+
 const CATEGORIES = [
   'Groceries',
   'Dairy',
@@ -29,7 +31,7 @@ const UNITS = ['Pieces', 'Kg', 'Grams', 'Litres', 'ML', 'Packets', 'Boxes', 'Doz
 const LOCATIONS = ['Main Store', 'Warehouse', 'Refrigerator', 'Display Shelf'];
 
 export default function AddProductScreen() {
-  const { addProduct, navigate } = useZosto();
+  const { addProduct, navigate, inventory } = useZosto();
   const [form, setForm] = useState({
     name: '',
     category: 'Groceries',
@@ -65,11 +67,10 @@ export default function AddProductScreen() {
       setMessage('Please enter Purchase Price, Selling Price, and Initial Quantity.');
       return;
     }
-    addProduct({
-      ...form,
-      name: form.name.trim(),
-      sku: form.sku.trim() || `SKU-${Date.now().toString().slice(-6)}`,
-    });
+    const product = { ...form, name: form.name.trim(), sku: form.sku.trim() || `SKU-${Date.now()}` };
+    const error = validateProduct(product, inventory);
+    if (error) { setMessage(error); return; }
+    addProduct(product);
     Alert.alert('Success', 'Product added to inventory successfully!', [
       { text: 'View Inventory', onPress: () => navigate('Inventory') },
     ]);

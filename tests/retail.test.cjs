@@ -1,0 +1,19 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { dateOrdinal, daysUntil, expiryStatus, nonnegativeNumber, stockThreshold, restockRecommendations, validateProduct } = require('../src/domain/retail');
+
+test('calendar days cross leap day correctly', () => assert.equal(daysUntil('2028-02-29','2028-02-28'),1));
+test('impossible date rejected', () => assert.ok(Number.isNaN(dateOrdinal('2026-02-30'))));
+test('expiry today is urgent', () => assert.equal(expiryStatus({expiryDate:'2026-12-16'},'2026-12-16'),'Expiring Soon'));
+test('past expiry is expired', () => assert.equal(expiryStatus({expiryDate:'2026-12-15'},'2026-12-16'),'Expired'));
+test('sold items are not urgent', () => assert.equal(expiryStatus({sold:true,expiryDate:'2026-01-01'},'2026-12-16'),'Sold'));
+test('invalid expiry is not marked good', () => assert.equal(expiryStatus({expiryDate:'oops'},'2026-12-16'),'Invalid Date'));
+test('zero threshold retained', () => assert.equal(stockThreshold({lowStock:0}),0));
+test('blank and infinite numbers rejected', () => { for(const x of ['', ' ', Infinity, -1, null, false]) assert.equal(nonnegativeNumber(x),null); });
+test('out of stock always gets a recommendation', () => assert.equal(restockRecommendations([{id:1,quantity:0,lowStock:0}])[0].order,1));
+test('healthy stock is excluded', () => assert.equal(restockRecommendations([{id:1,quantity:11,lowStock:10}]).length,0));
+test('reorder target doubles the threshold', () => assert.equal(restockRecommendations([{id:1,quantity:3,lowStock:10}])[0].order,17));
+test('duplicate SKU check ignores case and whitespace', () => assert.equal(validateProduct({name:'Item',sku:' A ',quantity:1,price:3},[{id:2,sku:'a'}]),'This SKU already exists.'));
+test('editing same SKU is allowed', () => assert.equal(validateProduct({name:'Item',sku:'A',quantity:1,price:3},[{id:2,sku:'a'}],2),null));
+test('invalid product numbers rejected', () => assert.notEqual(validateProduct({name:'Item',sku:'a',quantity:'NaN',price:3},[]),null));
+test('free products and zero stock accepted', () => assert.equal(validateProduct({name:'Item',sku:'a',quantity:0,price:0},[]),null));
