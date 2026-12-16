@@ -36,8 +36,8 @@ export function SalesAnalysisScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.title}>▥ Sales Analysis</Text>
-          <Text style={styles.subtitle}>Track sales performance & top products.</Text>
+          <Text style={styles.title}>▥ Sales Analysis (Demo)</Text>
+          <Text style={styles.subtitle}>Illustrative sales figures and sample trends; not live sales data.</Text>
         </View>
         <View style={styles.periodRow}>
           {['7D', '30D', '3M', '1Y'].map((p) => (
@@ -105,45 +105,40 @@ export function SalesAnalysisScreen() {
 }
 
 // 2. AI SUGGESTIONS SCREEN
-const RESTOCK_RECS = [
-  { id: 1, name: 'Milk Packet (1L)', emoji: '🥛', stock: 10, demand: 60, order: 50, reason: 'High demand, low stock' },
-  { id: 2, name: 'Bread (400g)', emoji: '🍞', stock: 15, demand: 40, order: 30, reason: 'Demand increasing' },
-  { id: 3, name: 'Potato Chips', emoji: '🍟', stock: 20, demand: 80, order: 60, reason: 'Weekend spike expected' },
-  { id: 4, name: 'Soft Drink (500ml)', emoji: '🥤', stock: 30, demand: 100, order: 70, reason: 'High seasonal demand' },
-  { id: 5, name: 'Yogurt (500g)', emoji: '🥣', stock: 8, demand: 35, order: 40, reason: 'Likely to run out' },
-];
+const { restockRecommendations } = require('../domain/retail');
 
 export function AISuggestionsScreen() {
-  const { reorderedIds, setReorderedIds } = useZosto();
+  const { reorderedIds, setReorderedIds, inventory, settings } = useZosto();
+  const RESTOCK_RECS = restockRecommendations(inventory, settings.lowStock);
 
   const toggleReorder = (id, name) => {
     if (!reorderedIds.includes(id)) {
-      setReorderedIds([...reorderedIds, id]);
+      setReorderedIds(prev => prev.includes(id) ? prev : [...prev, id]);
       Alert.alert('Added to Reorder', `${name} added to your reorder list.`);
     }
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>🤖 AI Suggestions (AI Powered)</Text>
-      <Text style={styles.subtitle}>Smart insights and demand forecast for your store.</Text>
+      <Text style={styles.title}>🤖 Restocking Suggestions</Text>
+      <Text style={styles.subtitle}>Rule-based suggestions from current stock and reorder thresholds. No demand forecast yet.</Text>
 
       <View style={styles.grid}>
         <View style={[styles.statCard, { borderLeftColor: COLORS.primary }]}>
           <Text style={styles.statLabel}>Products to Reorder</Text>
-          <Text style={styles.statVal}>5</Text>
+          <Text style={styles.statVal}>{RESTOCK_RECS.length}</Text>
         </View>
         <View style={[styles.statCard, { borderLeftColor: COLORS.success }]}>
-          <Text style={styles.statLabel}>Expected High Demand</Text>
-          <Text style={styles.statVal}>6</Text>
+          <Text style={styles.statLabel}>Recommended Units</Text>
+          <Text style={styles.statVal}>{RESTOCK_RECS.reduce((sum, item) => sum + item.order, 0)}</Text>
         </View>
         <View style={[styles.statCard, { borderLeftColor: COLORS.orange }]}>
-          <Text style={styles.statLabel}>Possible Stockouts</Text>
-          <Text style={styles.statVal}>2</Text>
+          <Text style={styles.statLabel}>Out of Stock</Text>
+          <Text style={styles.statVal}>{RESTOCK_RECS.filter(item => item.stock === 0).length}</Text>
         </View>
         <View style={[styles.statCard, { borderLeftColor: COLORS.purple }]}>
-          <Text style={styles.statLabel}>Potential Revenue +</Text>
-          <Text style={styles.statVal}>₹12,450</Text>
+          <Text style={styles.statLabel}>Selected for Reorder</Text>
+          <Text style={styles.statVal}>{RESTOCK_RECS.filter(item => reorderedIds.includes(item.id)).length}</Text>
         </View>
       </View>
 
@@ -153,7 +148,7 @@ export function AISuggestionsScreen() {
           <TouchableOpacity
             style={styles.smallPrimaryBtn}
             onPress={() => {
-              setReorderedIds(RESTOCK_RECS.map((r) => r.id));
+              setReorderedIds(prev => [...new Set([...prev, ...RESTOCK_RECS.map(r => r.id)])]);
               Alert.alert('Applied', 'All recommended items added to reorder list.');
             }}
           >
@@ -161,6 +156,7 @@ export function AISuggestionsScreen() {
           </TouchableOpacity>
         </View>
 
+        {RESTOCK_RECS.length === 0 && <Text style={styles.rowSub}>No products currently need restocking.</Text>}
         {RESTOCK_RECS.map((item) => {
           const added = reorderedIds.includes(item.id);
           return (
@@ -169,7 +165,7 @@ export function AISuggestionsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>{item.name}</Text>
                 <Text style={styles.rowSub}>
-                  Stock: {item.stock} • Demand: {item.demand} • Rec Order: +{item.order}
+                  Stock: {item.stock} • Min: {item.minimum} • Rec Order: +{item.order}
                 </Text>
                 <Text style={{ fontSize: 11, color: COLORS.orange }}>{item.reason}</Text>
               </View>
