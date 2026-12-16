@@ -16,6 +16,7 @@ import LandingScreen from './src/screens/LandingScreen';
 import AuthScreen from './src/screens/AuthScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import InventoryScreen from './src/screens/InventoryScreen';
+import LiveInventoryScreen from './src/screens/LiveInventoryScreen';
 import AddProductScreen from './src/screens/AddProductScreen';
 import ExpiryScreen from './src/screens/ExpiryScreen';
 import StockExchangeScreen from './src/screens/StockExchangeScreen';
@@ -33,13 +34,14 @@ const { restockRecommendations, daysUntil } = require('./src/domain/retail');
 
 const NAV_ITEMS = [
   { id: 'Dashboard', label: 'Dashboard', icon: '🏠' },
-  { id: 'Inventory', label: 'My Inventory', icon: '📦' },
+  { id: 'Inventory', label: 'Demo Inventory', icon: '📦' },
+  { id: 'LiveInventory', label: 'Live Inventory', icon: '☁️' },
   { id: 'AddProduct', label: 'Add Product', icon: '➕' },
   { id: 'Expiry', label: 'Expiry Alerts', icon: '◷' },
   { id: 'StockExchange', label: 'Stock Exchange', icon: '⇄' },
   { id: 'Orders', label: 'Orders', icon: '🛒' },
   { id: 'SalesAnalysis', label: 'Sales Analytics', icon: '📊' },
-  { id: 'AISuggestions', label: 'AI Suggestions', icon: '🤖' },
+  { id: 'AISuggestions', label: 'Restocking Suggestions', icon: '🤖' },
   { id: 'Customers', label: 'Customers', icon: '👥' },
   { id: 'Suppliers', label: 'Suppliers', icon: '🚚' },
   { id: 'Profile', label: 'Profile & Location', icon: '👤' },
@@ -52,7 +54,7 @@ const BOTTOM_TABS = [
   { id: 'Inventory', label: 'Inventory', icon: '📦' },
   { id: 'Orders', label: 'Orders', icon: '🛒' },
   { id: 'SalesAnalysis', label: 'Analytics', icon: '📊' },
-  { id: 'AISuggestions', label: 'AI', icon: '🤖' },
+  { id: 'AISuggestions', label: 'Restock', icon: '🤖' },
 ];
 
 function MainShell() {
@@ -73,6 +75,8 @@ function MainShell() {
     switch (currentScreen) {
       case 'Dashboard':
         return <DashboardScreen />;
+      case 'LiveInventory':
+        return <LiveInventoryScreen />;
       case 'Inventory':
         return <InventoryScreen />;
       case 'AddProduct':
