@@ -109,6 +109,8 @@ Set `TEST_MONGODB_URI` to a dedicated test MongoDB instance to enable the integr
 
 GitHub Actions defines domain, MongoDB integration and Android bundle checks. The upgrade passed all three jobs in [CI run 9](https://github.com/its-vinaychandra/Zosto/actions/runs/49786870778). Check newer runs after subsequent changes. No production service or paid AI API is needed for the tests.
 
+CI uses Node.js 22 and MongoDB 7. The Android bundle job runs `npm ci` and `npx expo export --platform android`; the API job installs dependencies in `server/` and runs its test suite against the dedicated MongoDB service. A passing Android bundle export does not establish physical-device usability. Follow the [physical-device smoke test checklist](docs/device-smoke-test.md) and record the tested commit and device before release.
+
 ## Project structure
 
 ```text
