@@ -35,7 +35,16 @@ All three endpoints require a bearer session and scope records to the authentica
 
 ## Persistence
 
-Collections: users (unique email), sessions (unique token digest and TTL expiration), products (unique owner + normalized SKU). The server creates indexes on startup. No default demo data is imported into a live account.
+The API creates the following MongoDB indexes at startup (see `server/app.js`):
+
+| Collection | Index fields | Purpose |
+| --- | --- | --- |
+| `users` | `email` (unique) | Prevent duplicate accounts |
+| `sessions` | `tokenHash` (unique); `expiresAt` (TTL, 0 seconds) | Token lookup and expiry cleanup |
+| `products` | `ownerId, skuKey` (unique); `ownerId, _id` | Account-scoped SKU uniqueness and cursor pagination |
+| `expiryBatches` | `ownerId, _id`; `ownerId, closed, expiryDate` | Account-scoped batch pagination and expiry alert queries |
+
+No default demo data is imported into a live account. MongoDB TTL cleanup is asynchronous; session expiration is not a promise that the stored document disappears immediately.
 
 ## Validation
 
