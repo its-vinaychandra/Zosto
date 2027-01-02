@@ -33,6 +33,16 @@ Registration/login return a token, expiration timestamp and public user record. 
 
 All three endpoints require a bearer session and scope records to the authenticated owner. Expiry alerts count active batches whose date is before today (expired) or today through seven days ahead (expiring soon), using the UTC calendar. Closed batches remain visible but no longer trigger alerts. Closing a batch does not change product stock or represent a sale or disposal transaction. The expiryBatches collection has owner/cursor and owner/closure/date indexes. Batch-to-inventory reconciliation is not implemented yet.
 
+## Pagination and concurrent writes
+
+- Start `GET /api/products` or `GET /api/expiry` without an `after` parameter. Each response contains up to 100 records in ascending ID order.
+- If `nextCursor` is not null, pass that value as the next request's `after` parameter on the same endpoint, with the same account's bearer token. Stop when `nextCursor` is null. The cursor is an ID, not a page number. These requests do not provide a consistent snapshot across concurrent writes.
+- The expiry response's `summary` counts active batches across the account, not just the current page. Do not sum the summary values from successive pages.
+
+New products and batches start at revision 1. For product updates, send the full product fields plus the revision from the latest read. For product deletion and batch closure, send a JSON object containing the current revision. Successful product updates and batch closures return the updated record with an incremented revision; successful product deletion returns HTTP 204 with no response body.
+
+If a write returns HTTP 409 because the record changed, refresh the relevant list and review the current record before retrying. A batch that is already closed should not be closed again. After a network timeout, refresh before retrying: the server may already have applied the write. Do not blindly replay writes.
+
 ## Persistence
 
 The API creates the following MongoDB indexes at startup (see `server/app.js`):
